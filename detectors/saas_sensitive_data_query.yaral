@@ -1,0 +1,26 @@
+rule saas_sensitive_data_query {
+  meta:
+    severity = 80
+    description = "Non‑privileged user performs large query on sensitive ServiceNow tables"
+    author = "Gabe Portfolio"
+
+  constants:
+    MIN_BYTES = 1000000
+    MIN_RECORDS = 500
+    UNUSUAL_HOURS_START = 22
+    UNUSUAL_HOURS_END = 6
+
+  events:
+    $q = udm.metadata.product_name = "ServiceNow"
+         and udm.metadata.event_type = "QUERY"
+         and udm.target.resource.name in list("sensitive_tables.txt")
+         and (udm.network.sent_bytes >= MIN_BYTES or udm.metadata.records_returned >= MIN_RECORDS)
+         and udm.principal.group.name not in ("HR Admins","SNOW Admins")
+
+  condition:
+    $q
+    and not principal.user.email in list("allowlists/approved_report_runners.txt")
+    and ( hour($q.metadata.event_timestamp) >= UNUSUAL_HOURS_START
+          or hour($q.metadata.event_timestamp) <= UNUSUAL_HOURS_END
+          or first_seen($q.principal.user.email, $q.target.resource.name) <= days(30) )
+}

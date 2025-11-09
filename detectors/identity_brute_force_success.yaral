@@ -1,0 +1,35 @@
+rule identity_brute_force_success {
+  meta:
+    severity = 85
+    description = "≥10 failed logins from ≥3 distinct IPs, then a success for same user within 5m"
+    author = "Gabe Portfolio"
+    references = "Interview scenario: Identity brute force → success"
+    false_positives = "password resets, SSO cutovers, red team"
+
+  // --- tuning knobs ---
+  constants:
+    FAIL_MIN = 10
+    DISTINCT_IP_MIN = 3
+    FAIL_WINDOW_MIN = 15
+    SUCCESS_WINDOW_MIN = 5
+
+  events:
+    $fail = metadata.event_type = "USER_LOGIN"
+            and security_result.action in ("BLOCK","DENY","FAIL")
+            and not principal.user.email in list("allowlists/svc_accounts.txt")
+            and not principal.ip in CIDR(list("allowlists/corp_cidrs.txt"))
+
+    $success = metadata.event_type = "USER_LOGIN"
+               and security_result.action in ("ALLOW","SUCCESS")
+
+  condition:
+    // Cluster by user, require ≥FAIL_MIN failures from ≥DISTINCT_IP_MIN IPs within FAIL_WINDOW_MIN,
+    // then a success within SUCCESS_WINDOW_MIN.
+    sequence by principal.user.email
+      ( $fail[FAIL_MIN+] over minutes(FAIL_WINDOW_MIN)
+          with distinct principal.ip >= DISTINCT_IP_MIN )
+      then ( $success within minutes(SUCCESS_WINDOW_MIN) )
+    // Suppress truly benign success patterns (MFA pass + corp IP can be lowered severity or suppressed)
+    and not ( $success.security_result.about.mfa_result = "PASS"
+              and $success.principal.ip in CIDR(list("allowlists/corp_cidrs.txt")) )
+}

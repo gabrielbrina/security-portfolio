@@ -1,0 +1,182 @@
+{
+  "name": "identity_bruteforce_positive",
+  "events": [
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:00:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.10"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:01:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.11"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:02:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.12"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:03:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.13"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:04:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.14"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:05:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.15"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:06:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.16"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:07:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.17"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:08:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.18"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:09:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.19"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:010:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "198.51.100.20"
+      },
+      "security_result": {
+        "action": "FAIL"
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "USER_LOGIN",
+        "timestamp": "2025-11-09T12:12:00Z"
+      },
+      "principal": {
+        "user": {
+          "email": "alice@example.com"
+        },
+        "ip": "203.0.113.20"
+      },
+      "security_result": {
+        "action": "SUCCESS"
+      }
+    }
+  ]
+}

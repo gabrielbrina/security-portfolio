@@ -1,0 +1,26 @@
+rule phishing_outcome_proc_spawn_egress {
+  meta:
+    severity = 90
+    description = "Mail client or webmail spawns LOLBin with suspicious args, followed by outbound connection ≤60s"
+    author = "Gabe Portfolio"
+    false_positives = "IT updaters, software deployment tools"
+
+  constants:
+    EGRES_WINDOW_SEC = 60
+
+  events:
+    $proc = metadata.event_type = "PROCESS_LAUNCH"
+            and principal.process.parent.file.name in ("outlook.exe","thunderbird.exe","chrome.exe","msedge.exe")
+            and principal.process.file.name in ("powershell.exe","cmd.exe","wscript.exe","mshta.exe","rundll32.exe","regsvr32.exe","cscript.exe")
+            and principal.process.command_line =~ "(?i)Invoke-WebRequest|IEX|FromBase64String|bitsadmin|/i:http"
+
+    $net  = metadata.event_type = "NETWORK_CONNECTION"
+            and principal.asset_id = $proc.principal.asset_id
+            and target.ip not in CIDR(list("allowlists/corp_cidrs.txt"))
+
+  condition:
+    sequence by principal.asset_id
+      ( $proc ) then ( $net within seconds(EGRES_WINDOW_SEC) )
+    and not $proc.principal.process.parent.file.name in list("allowlists/updater_parents.txt")
+    and not target.domain in list("allowlists/allow_domains.txt")
+}

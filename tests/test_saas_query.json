@@ -1,0 +1,31 @@
+{
+  "name": "saas_sensitive_query_positive",
+  "events": [
+    {
+      "udm": {
+        "metadata": {
+          "product_name": "ServiceNow",
+          "event_type": "QUERY",
+          "records_returned": 2000,
+          "event_timestamp": "2025-11-09T23:15:00Z"
+        },
+        "target": {
+          "resource": {
+            "name": "hr_profile"
+          }
+        },
+        "principal": {
+          "group": {
+            "name": "Employee"
+          },
+          "user": {
+            "email": "eve@example.com"
+          }
+        },
+        "network": {
+          "sent_bytes": 2500000
+        }
+      }
+    }
+  ]
+}

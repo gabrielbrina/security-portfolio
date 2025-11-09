@@ -1,0 +1,150 @@
+{
+  "name": "pb_contain_compromised_account",
+  "description": "Auto/Human\u2011gated containment flow for suspected account compromise.",
+  "triggers": [
+    "identity_brute_force_success"
+  ],
+  "inputs": [
+    "user_email",
+    "success_ip",
+    "device_id",
+    "mfa_result"
+  ],
+  "flow": [
+    {
+      "id": "enrich_user",
+      "type": "enrichment",
+      "actions": [
+        {
+          "provider": "IdP",
+          "action": "get_user",
+          "args": {
+            "email": "{{user_email}}"
+          }
+        },
+        {
+          "provider": "TI",
+          "action": "ip_reputation",
+          "args": {
+            "ip": "{{success_ip}}"
+          }
+        },
+        {
+          "provider": "EDR",
+          "action": "device_context",
+          "args": {
+            "device_id": "{{device_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "risk_score",
+      "type": "decision",
+      "logic": [
+        {
+          "if": "{{user.is_admin}} or {{ti.rep}} == 'malicious' or ({{mfa_result}} != 'PASS' and {{geo_impossible_travel}} == true)",
+          "then": "high_risk"
+        },
+        {
+          "else": "medium_or_low"
+        }
+      ]
+    },
+    {
+      "id": "high_risk",
+      "type": "branch",
+      "when": "high_risk",
+      "actions": [
+        {
+          "provider": "IdP",
+          "action": "suspend_user",
+          "args": {
+            "email": "{{user_email}}"
+          }
+        },
+        {
+          "provider": "IdP",
+          "action": "revoke_tokens",
+          "args": {
+            "email": "{{user_email}}"
+          }
+        },
+        {
+          "provider": "EDR",
+          "action": "isolate_device",
+          "args": {
+            "device_id": "{{device_id}}"
+          }
+        },
+        {
+          "provider": "Ticketing",
+          "action": "create",
+          "args": {
+            "severity": "P1",
+            "title": "Compromised Account Contained",
+            "evidence_ref": "{{ctx}}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "medium_or_low",
+      "type": "branch",
+      "when": "else",
+      "actions": [
+        {
+          "provider": "SOAR",
+          "action": "human_approval_card",
+          "args": {
+            "summary": "Contain {{user_email}}?",
+            "timeout_min": 10
+          }
+        },
+        {
+          "provider": "IdP",
+          "action": "revoke_tokens",
+          "args": {
+            "email": "{{user_email}}"
+          },
+          "on_timeout": true
+        },
+        {
+          "provider": "Messaging",
+          "action": "notify_user_confirm",
+          "args": {
+            "email": "{{user_email}}",
+            "ip": "{{success_ip}}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closeout",
+      "type": "finalize",
+      "actions": [
+        {
+          "provider": "Ticketing",
+          "action": "append_evidence",
+          "args": {
+            "fields": [
+              "risk",
+              "ti",
+              "geo",
+              "device",
+              "last_logins"
+            ]
+          }
+        },
+        {
+          "provider": "SOAR",
+          "action": "metrics_tag",
+          "args": {
+            "mttd": "auto",
+            "mttr": "auto"
+          }
+        }
+      ]
+    }
+  ]
+}

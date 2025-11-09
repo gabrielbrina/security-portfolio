@@ -1,0 +1,2 @@
+ccmexec.exe
+sccmsetup.exe

